@@ -1,6 +1,6 @@
-"""Contas dos responsáveis (quem faz login no EcoKimono).
+"""Quem faz login no EcoKimono).
 
-Regra de ouro: a senha NUNCA é guardada como texto. Guardamos só o "hash":
+A senha Nunca é guardada como texto. Guardamos só o "hash":
 uma versão embaralhada que não dá para desfazer. No login, embaralhamos a
 senha digitada e comparamos os dois embaralhados.
 
@@ -19,7 +19,7 @@ class usuario:
     atletas_ids: list = field(default_factory=list)   # números dos atletas pelos quais responde
 
 
-# Senha das contas de demonstração (mostre ao professor!). Em um site real,
+# Senha das contas de demonstração.
 # cada pessoa criaria a própria senha.
 SENHA_DEMO = "ecokimono123"
 
