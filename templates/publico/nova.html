@@ -1,0 +1,67 @@
+{% extends "base/base.html" %}
+
+{% block titulo %}Doar um kimono{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <a class="voltar" href="/kimonos">Voltar para a lista</a>
+  <h1>Doar um kimono</h1>
+  <p class="lead">Doação em nome de <strong>{{ usuario.nome }}</strong>{% if usuario.idade %}, {{ usuario.idade }} anos{% endif %}. Todos os campos são obrigatórios.</p>
+
+  {% if erros %}
+    <p class="aviso aviso-erro" role="alert">Corrija os campos marcados abaixo e envie de novo. A foto precisa ser escolhida outra vez.</p>
+  {% endif %}
+
+  <!-- enctype="multipart/form-data": sem isso o navegador não envia o arquivo da foto -->
+  <form method="post" action="/kimonos/novo" enctype="multipart/form-data" class="formulario">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <!-- senha de uso único deste formulário: o banco recusa um segundo envio com o mesmo valor -->
+    <input type="hidden" name="token_envio" value="{{ token_envio }}">
+
+    <label for="foto">Foto do kimono</label>
+    <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" required
+        {% if erros.foto %}aria-invalid="true" aria-describedby="erro-foto"{% else %}aria-describedby="dica-foto"{% endif %}>
+    <p class="dica" id="dica-foto">JPG, PNG ou WEBP, até 5 MB. Mostre o kimono inteiro, de frente. Só fotos de kimono: toda doação é conferida pelo administrador antes de aparecer na lista, e doações com foto de outra coisa são apagadas.</p>
+    {% if erros.foto %}<p class="erro-campo" id="erro-foto">{{ erros.foto }}</p>{% endif %}
+    <img id="previa-foto" class="previa" alt="Prévia da foto escolhida" hidden>
+
+    <label for="tamanho">Tamanho do kimono</label>
+    <select id="tamanho" name="tamanho" required {% if erros.tamanho %}aria-invalid="true" aria-describedby="erro-tamanho"{% else %}aria-describedby="dica-tamanho"{% endif %}>
+      <option value="" disabled {% if not valores.get('tamanho') %}selected{% endif %}>Escolha o tamanho</option>
+      {% for t in tamanhos %}
+        <option value="{{ t }}" {% if valores.get('tamanho') == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <p class="dica" id="dica-tamanho">É o número da etiqueta do kimono. Não achou? Confira no <a href="/guia-de-tamanhos" target="_blank" rel="noopener">guia de tamanhos</a>.</p>
+    {% if erros.tamanho %}<p class="erro-campo" id="erro-tamanho">{{ erros.tamanho }}</p>{% endif %}
+
+    <label for="cor">Cor do kimono</label>
+    <select id="cor" name="cor" required {% if erros.cor %}aria-invalid="true" aria-describedby="erro-cor"{% endif %}>
+      <option value="" disabled {% if not valores.get('cor') %}selected{% endif %}>Escolha a cor</option>
+      {% for c in cores %}
+        <option value="{{ c }}" {% if valores.get('cor') == c %}selected{% endif %}>{{ c|capitalize }}</option>
+      {% endfor %}
+    </select>
+    {% if erros.cor %}<p class="erro-campo" id="erro-cor">{{ erros.cor }}</p>{% endif %}
+
+    <label for="tempo_de_uso">Tempo de uso</label>
+    <!-- O placeholder é o texto cinza e transparente que some quando a pessoa começa a digitar -->
+    <input id="tempo_de_uso" name="tempo_de_uso" type="text" maxlength="40" required
+        placeholder="Campo obrigatório" autocomplete="off"
+        value="{{ valores.get('tempo_de_uso', '') }}"
+        {% if erros.tempo_de_uso %}aria-invalid="true" aria-describedby="erro-tempo"{% else %}aria-describedby="dica-tempo"{% endif %}>
+    <p class="dica" id="dica-tempo">Exemplos: 6 meses, 1 ano e meio.</p>
+    {% if erros.tempo_de_uso %}<p class="erro-campo" id="erro-tempo">{{ erros.tempo_de_uso }}</p>{% endif %}
+
+    <label for="telefone">Telefone de contato</label>
+    <input id="telefone" name="telefone" type="tel" inputmode="tel" data-mascara-telefone autocomplete="tel" maxlength="20" required
+        placeholder="(11) 91234-5678"
+        value="{{ valores.get('telefone', '') }}"
+        {% if erros.telefone %}aria-invalid="true" aria-describedby="erro-telefone"{% else %}aria-describedby="dica-telefone"{% endif %}>
+    <p class="dica" id="dica-telefone">Pode ser da criança ou do responsável. Só aparece para quem pedir este kimono.</p>
+    {% if erros.telefone %}<p class="erro-campo" id="erro-telefone">{{ erros.telefone }}</p>{% endif %}
+
+    <button class="botao" type="submit">Cadastrar kimono</button>
+  </form>
+</section>
+{% endblock %}

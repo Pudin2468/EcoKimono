@@ -1,0 +1,57 @@
+{% extends "base/base.html" %}
+{% from "base/_macros.html" import status, foto, uso %}
+
+{% block titulo %}Pedir kimono{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <a class="voltar" href="/kimonos">Voltar para a lista</a>
+
+  {% if kimono %}
+    <h1>Pedir kimono</h1>
+    {% if erros %}
+      <p class="aviso aviso-erro" role="alert">Corrija os campos marcados abaixo e envie de novo.</p>
+    {% endif %}
+
+    <!-- Resumo do kimono escolhido -->
+    <div class="etiqueta resumo etiqueta-{{ kimono.status.value|lower }}">
+      <span class="tamanho"><span class="sr">Tamanho </span>{{ kimono.tamanho }}</span>
+      {{ foto(kimono) }}
+      <div class="dados">
+        <h2><span class="gi" data-cor="{{ kimono.cor|lower }}"></span>Kimono {{ kimono.cor }}</h2>
+        <p>{{ uso(kimono) }}</p>
+      </div>
+      <div class="acao">{{ status(kimono.status.value) }}</div>
+    </div>
+
+    {% if kimono.status.value == "DISPONIVEL" %}
+      <!-- method="post": a rota do Flask precisa aceitar POST.
+            Os data-* alimentam a janela de confirmação do app.js. -->
+      <form method="post" class="formulario"
+            data-titulo="Pedir kimono {{ kimono.cor }}?"
+            data-confirmar="O kimono {{ kimono.tamanho }} ficará reservado para você até a entrega no treino."
+            data-sim="Pedir kimono" data-nao="Voltar">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <label for="telefone">Telefone de contato</label>
+        <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required
+            data-mascara-telefone placeholder="(11) 91234-5678"
+            value="{{ valores.get('telefone', '') }}"
+            {% if erros.telefone %}aria-invalid="true" aria-describedby="erro-telefone"{% else %}aria-describedby="dica-telefone"{% endif %}>
+        <p class="dica" id="dica-telefone">Pode ser da criança ou do responsável. Só aparece para quem doou este kimono, até a entrega.</p>
+        {% if erros.telefone %}<p class="erro-campo" id="erro-telefone">{{ erros.telefone }}</p>{% endif %}
+
+        <!-- Quem está logado é o responsável: o login já vale como o "de acordo" -->
+        <p class="nota">Pedido em nome de <strong>{{ usuario.nome }}</strong>{% if usuario.idade %}, {{ usuario.idade }} anos{% endif %}.</p>
+
+        <button class="botao" type="submit">Pedir kimono</button>
+      </form>
+    {% else %}
+      <p class="vazio">Este kimono já não está disponível. Volte para a lista e escolha outro.</p>
+    {% endif %}
+
+  {% else %}
+    <h1>Kimono não encontrado</h1>
+    <p>Esse número não existe na lista. Volte e escolha um dos kimonos disponíveis.</p>
+  {% endif %}
+</section>
+{% endblock %}

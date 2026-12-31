@@ -1,0 +1,84 @@
+{% extends "base/base.html" %}
+
+{# Esta página espera da rota:
+    tabela      = lista de tamanhos (src/regras/tamanhos.py), cada um com alt_min/alt_max/peso_min/peso_max
+    disponiveis = {tamanho: quantos kimonos disponíveis agora} #}
+
+{% block titulo %}Guia de tamanhos{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <div class="cabeca-pagina">
+    <div>
+      <p class="rotulo">Medidas</p>
+      <h1>Guia de tamanhos do kimono</h1>
+      <p class="lead">Informe a altura e o peso de quem vai treinar e veja o tamanho que serve, do M0 ao A4.</p>
+    </div>
+    <a class="botao botao-leve botao-grande" href="/kimonos">Ver kimonos</a>
+  </div>
+
+  <div class="guia">
+    <!-- Calculadora: o app.js faz a conta aqui mesmo, no navegador, e só mostra o formulário se estiver funcionando
+          (sem JavaScript fica só a tabela: assim o peso nunca vai parar no endereço da página). Nada é enviado ao servidor
+          (por isso não tem method/action e o botão não é "submit" de verdade para o Flask). -->
+    <form class="formulario calculadora" data-guia novalidate hidden>
+      <h2>Descubra o tamanho</h2>
+
+      <label for="guia-altura">Altura (cm)</label>
+      <input id="guia-altura" name="altura" type="number" inputmode="numeric" min="80" max="220" required
+          placeholder="Ex.: 128" aria-describedby="dica-guia-altura"
+          value="{% if usuario and usuario.altura_cm %}{{ usuario.altura_cm }}{% endif %}">
+      <p class="dica" id="dica-guia-altura">{% if usuario and usuario.altura_cm %}Preenchida com a altura da sua conta.{% else %}Meça descalço, encostado na parede.{% endif %}</p>
+
+      <label for="guia-peso">Peso (kg)</label>
+      <input id="guia-peso" name="peso" type="number" inputmode="decimal" min="10" max="150" step="0.1" required
+          placeholder="Ex.: 27" aria-describedby="dica-guia-peso">
+      <p class="dica" id="dica-guia-peso">Usado só para a conta, aqui na tela. Não é enviado nem guardado.</p>
+
+      <p class="erro-campo" data-guia-erro hidden></p>
+      <button class="botao" type="submit">Ver tamanho recomendado</button>
+
+      <!-- Resultado: aparece depois da conta. aria-live faz o leitor de tela anunciar. -->
+      <div class="resultado" data-guia-resultado aria-live="polite" hidden>
+        <span class="tamanho" data-guia-tamanho></span>
+        <div>
+          <p class="resultado-titulo">Tamanho recomendado</p>
+          <p class="resultado-texto" data-guia-texto></p>
+          <a class="botao" data-guia-link href="/kimonos">Ver kimonos</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="guia-tabela">
+      <h2>Tabela de medidas</h2>
+      <!-- Cada linha leva as medidas em data-*: é daqui que o app.js lê a tabela (uma fonte só: src/regras/tamanhos.py) -->
+      <div class="tabela-rolagem">
+        <table class="tabela-tamanhos">
+          <thead>
+            <tr><th scope="col">Tamanho</th><th scope="col">Altura</th><th scope="col">Peso</th><th scope="col">Disponíveis</th></tr>
+          </thead>
+          <tbody>
+            {% for t in tabela %}
+              {% set n = disponiveis.get(t.tamanho, 0) %}
+              <tr{% if n %} class="tem"{% endif %} data-tamanho="{{ t.tamanho }}" data-alt-max="{{ t.alt_max }}" data-peso-max="{{ t.peso_max }}" data-disponiveis="{{ n }}">
+                <th scope="row"><span class="tag-tamanho">{{ t.tamanho }}</span></th>
+                <td>{{ t.alt_min }} a {{ t.alt_max }} cm</td>
+                <td>{{ t.peso_min }} a {{ t.peso_max }} kg</td>
+                <td>
+                  {% if n %}<a class="qtd qtd-sim" href="/kimonos?tamanho={{ t.tamanho }}">{{ n }} {% if n == 1 %}kimono{% else %}kimonos{% endif %}</a>
+                  {% else %}<span class="qtd">Nenhum</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <ul class="dicas-guia">
+        <li><b>Entre dois tamanhos?</b> Fique com o maior: a criança cresce e o algodão encolhe um pouco na primeira lavagem.</li>
+        <li><b>Altura e peso apontam tamanhos diferentes?</b> Vale o maior dos dois, para não ficar curto nem apertado.</li>
+        <li><b>As medidas são aproximadas.</b> Cada marca corta um pouco diferente: se puder, prove no treino.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

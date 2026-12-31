@@ -1,0 +1,101 @@
+{% extends "base/base.html" %}
+{% from "base/_macros.html" import status, foto, uso %}
+
+{% block titulo %}Kimonos{% endblock %}
+
+{% block conteudo %}
+{# Conta quantos kimonos estão disponíveis, só para mostrar no texto #}
+{% set total = kimonos|length %}
+{% set livres = kimonos|rejectattr('em_analise')|selectattr('status.value', 'equalto', 'DISPONIVEL')|list|length %}
+
+<section class="pagina">
+  <div class="cabeca-pagina">
+    <div>
+      <p class="rotulo">Doação entre famílias</p>
+      <h1>Kimonos no tatame{% if tamanho %} <span class="titulo-tamanho">{{ tamanho }}</span>{% endif %}</h1>
+      {% if tamanho %}
+        <p class="lead">Disponíveis no tamanho {{ tamanho }}: <span class="contador">{{ livres }}</span> de {{ total }}. <a href="/kimonos">Ver todos os tamanhos</a></p>
+      {% else %}
+        <p class="lead">Disponíveis agora: <span class="contador">{{ livres }}</span> de {{ total }}. Não sabe o tamanho? Use o <a href="/guia-de-tamanhos">guia de tamanhos</a>.</p>
+      {% endif %}
+    </div>
+
+    <!-- Doar: quem não entrou vê o pop-up de login (o link já leva ao login, mesmo sem JavaScript) -->
+    {% if usuario %}
+      <a class="botao botao-grande" href="/kimonos/novo">Doar um kimono</a>
+    {% else %}
+      <a class="botao botao-grande" data-login href="/login?proximo=/kimonos/novo">Doar um kimono</a>
+    {% endif %}
+  </div>
+
+  {% if kimonos %}
+    <!-- Filtros: o app.js liga os botões. Sem JavaScript, eles ficam escondidos e a lista aparece inteira. -->
+    <div class="filtros" role="group" aria-label="Filtrar por situação" hidden>
+      <button type="button" class="chip" data-filtro="DISPONIVEL" aria-pressed="true">Disponíveis</button>
+      <button type="button" class="chip" data-filtro="RESERVADO" aria-pressed="false">Reservados</button>
+      <button type="button" class="chip" data-filtro="ENTREGUE" aria-pressed="false">Entregues</button>
+      <button type="button" class="chip" data-filtro="todos" aria-pressed="false">Todos</button>
+    </div>
+
+    <ul class="etiquetas">
+      {% for k in kimonos %}
+        <!-- etiqueta-disponivel / reservado / entregue muda a cor do tamanho; data-status serve ao filtro -->
+        <li class="etiqueta etiqueta-{{ k.status.value|lower }}" data-status="{{ k.status.value }}">
+          <div class="etiqueta-foto">
+            {{ foto(k) }}
+            <span class="tamanho"><span class="sr">Tamanho </span>{{ k.tamanho }}</span>
+          </div>
+
+          <div class="dados">
+            <h2><span class="gi" data-cor="{{ k.cor|lower }}"></span>Kimono {{ k.cor }}</h2>
+            <p>{{ uso(k) }}</p>
+            {# Nome e idade da criança só aparecem para quem está logado #}
+            {% if usuario and k.doador in atletas %}
+              <p class="doador">Doado por {{ atletas[k.doador].nome }}, {{ atletas[k.doador].idade }} anos</p>
+            {% endif %}
+          </div>
+
+          <div class="acao">
+            {% if k.em_analise %}
+              <!-- Doação ainda não aprovada: só o dono e o admin chegam aqui; ninguém pode pedir -->
+              <span class="selo selo-analise">Aguardando aprovação de doação</span>
+            {% else %}
+              {{ status(k.status.value) }}
+            {% endif %}
+            {% if k.status.value == "DISPONIVEL" and not k.em_analise %}
+              {% if usuario %}
+                <a class="botao" href="/kimonos/{{ k.id }}/repassar" aria-label="Pedir kimono {{ k.cor }} {{ k.tamanho }}">Pedir</a>
+              {% else %}
+                <!-- Sem login: o link leva ao /login (funciona até sem JavaScript);
+                      com JavaScript, o data-login abre o pop-up antes. -->
+                <a class="botao" data-login href="/login?proximo=/kimonos/{{ k.id }}/repassar" aria-label="Pedir kimono {{ k.cor }} {{ k.tamanho }}">Pedir</a>
+              {% endif %}
+            {% endif %}
+            {% if usuario and usuario.eh_admin %}
+              <!-- Só o administrador vê estes botões (o servidor confere de novo em cada rota) -->
+              <div class="acao-admin">
+                <a class="botao botao-leve" href="/admin/kimonos/{{ k.id }}" aria-label="Editar kimono {{ k.cor }} {{ k.tamanho }}">Editar</a>
+                <form method="post" action="/admin/kimonos/{{ k.id }}/excluir"
+                      data-titulo="Apagar este kimono?"
+                      data-confirmar="O kimono e o repasse ligado a ele (se houver) serão apagados. Esta ação não pode ser desfeita."
+                      data-sim="Apagar kimono" data-nao="Voltar">
+                  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+                  <button class="botao botao-perigo" type="submit" aria-label="Apagar kimono {{ k.cor }} {{ k.tamanho }}">Apagar</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <p class="vazio" id="sem-resultado" hidden>Nenhum kimono nessa situação. Escolha outro filtro.</p>
+  {% else %}
+    {% if tamanho %}
+      <p class="vazio">Nenhum kimono no tamanho {{ tamanho }} por enquanto. <a href="/kimonos">Ver todos os tamanhos</a></p>
+    {% else %}
+      <p class="vazio">Nenhum kimono cadastrado ainda. Quando alguém doar, ele aparece aqui.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

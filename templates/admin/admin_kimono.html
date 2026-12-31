@@ -1,0 +1,67 @@
+{% extends "base/base.html" %}
+{% from "base/_macros.html" import status, foto, uso %}
+
+{% block titulo %}Editar kimono{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <a class="voltar" href="/kimonos">Voltar para a lista</a>
+  <h1>Editar kimono</h1>
+
+  <div class="etiqueta resumo etiqueta-{{ kimono.status.value|lower }}">
+    <span class="tamanho"><span class="sr">Tamanho </span>{{ kimono.tamanho }}</span>
+    {{ foto(kimono) }}
+    <div class="dados">
+      <h2><span class="gi" data-cor="{{ kimono.cor|lower }}"></span>Kimono {{ kimono.cor }}</h2>
+      <p>Número {{ kimono.id }}</p>
+    </div>
+    <div class="acao">{{ status(kimono.status.value) }}</div>
+  </div>
+
+  {% if erros %}
+    <p class="aviso aviso-erro" role="alert">Corrija os campos marcados abaixo e envie de novo.</p>
+  {% endif %}
+
+  <form method="post" action="/admin/kimonos/{{ kimono.id }}" class="formulario">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+    <label for="tamanho">Tamanho</label>
+    <select id="tamanho" name="tamanho" required {% if erros.tamanho %}aria-invalid="true" aria-describedby="erro-tamanho"{% endif %}>
+      {% for t in tamanhos %}<option value="{{ t }}" {% if valores.get('tamanho') == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    {% if erros.tamanho %}<p class="erro-campo" id="erro-tamanho">{{ erros.tamanho }}</p>{% endif %}
+
+    <label for="cor">Cor</label>
+    <select id="cor" name="cor" required {% if erros.cor %}aria-invalid="true" aria-describedby="erro-cor"{% endif %}>
+      {% for c in cores %}<option value="{{ c }}" {% if valores.get('cor') == c %}selected{% endif %}>{{ c|capitalize }}</option>{% endfor %}
+    </select>
+    {% if erros.cor %}<p class="erro-campo" id="erro-cor">{{ erros.cor }}</p>{% endif %}
+
+    <label for="tempo_de_uso">Tempo de uso</label>
+    <input id="tempo_de_uso" name="tempo_de_uso" type="text" maxlength="40" required value="{{ valores.get('tempo_de_uso', '') }}"
+        {% if erros.tempo_de_uso %}aria-invalid="true" aria-describedby="erro-tempo"{% endif %}>
+    {% if erros.tempo_de_uso %}<p class="erro-campo" id="erro-tempo">{{ erros.tempo_de_uso }}</p>{% endif %}
+
+    <label for="telefone">Telefone de contato</label>
+    <input id="telefone" name="telefone" type="tel" inputmode="tel" data-mascara-telefone placeholder="(11) 91234-5678" maxlength="20" required value="{{ valores.get('telefone', '') }}"
+        {% if erros.telefone %}aria-invalid="true" aria-describedby="erro-telefone"{% endif %}>
+    {% if erros.telefone %}<p class="erro-campo" id="erro-telefone">{{ erros.telefone }}</p>{% endif %}
+
+    <label for="estado_de_conservacao">Estado de conservação</label>
+    <input id="estado_de_conservacao" name="estado_de_conservacao" type="text" maxlength="60" value="{{ valores.get('estado_de_conservacao', '') }}"
+        {% if erros.estado_de_conservacao %}aria-invalid="true" aria-describedby="erro-estado"{% endif %}>
+    {% if erros.estado_de_conservacao %}<p class="erro-campo" id="erro-estado">{{ erros.estado_de_conservacao }}</p>{% endif %}
+
+    <button class="botao" type="submit">Salvar kimono</button>
+  </form>
+
+  <h2 class="subtitulo">Apagar kimono</h2>
+  <form method="post" action="/admin/kimonos/{{ kimono.id }}/excluir"
+        data-titulo="Apagar este kimono?"
+        data-confirmar="O kimono e o repasse ligado a ele (se houver) serão apagados. Esta ação não pode ser desfeita."
+        data-sim="Apagar kimono" data-nao="Voltar">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <button class="botao botao-perigo" type="submit">Apagar kimono</button>
+  </form>
+</section>
+{% endblock %}

@@ -66,8 +66,6 @@ templates/
 static/             CSS e JavaScript
 tests/              testes automáticos
 exemplos/           exemplo simples de uso das regras
-rascunhos/          testes soltos, fora do site
-
 ```
 
 ## Caso queire rodar localmente
@@ -97,18 +95,23 @@ flask --app app run
 
 Projeto em uso e em evolução. Ideias para as próximas versões: fotos maiores, botão de doar em destaque e um chatbot para tirar dúvidas no site.
 
-## Variáveis de ambiente (obrigatórias)
+## Variáveis de ambiente
 
-O app não abre sem elas. Nenhuma chave ou senha fica escrita no código.
+Nenhuma chave ou senha fica escrita no código.
 
 | Variável | Para que serve |
 |---|---|
-| `ECOKIMONO_SECRET` | Chave que assina o login (texto longo e secreto, 32+ caracteres) |
-| `ECOKIMONO_SENHA_DEMO` | Senha das contas de demonstração |
+| `ECOKIMONO_SECRET` | Chave que assina o login, texto aleatório de 32+ caracteres (obrigatória no site no ar) |
+| `ECOKIMONO_DEV` | `1` liga o modo de teste, só no seu computador (aí a chave pode faltar) |
+| `ECOKIMONO_ADMIN_EMAIL` e `ECOKIMONO_ADMIN_SENHA` | Conta de administrador (senha com 10+ caracteres) |
+| `ECOKIMONO_LOCAL_LAT` e `ECOKIMONO_LOCAL_LNG` | Localização da instituição, usada na confirmação de entrega |
+| `ECOKIMONO_LOCAL_RAIO_M` | Raio permitido em metros (opcional, padrão 150) |
+| `ECOKIMONO_DB` | Caminho do arquivo do banco (opcional) |
 
-No PowerShell, antes de rodar:
+Sem a latitude e a longitude, ninguém consegue confirmar uma entrega.
+
+## Testes
 
 ```
-$env:ECOKIMONO_SECRET = "troque-por-um-texto-longo-e-aleatorio"
-$env:ECOKIMONO_SENHA_DEMO = "escolha-uma-senha"
+pytest
 ```

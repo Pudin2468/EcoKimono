@@ -1,0 +1,51 @@
+{% extends "base/base.html" %}
+
+{% block titulo %}Criar conta{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <h1>Criar conta</h1>
+  <p class="lead">Crie a sua conta para doar, pedir kimonos e confirmar entregas. Cada conta é de uma pessoa, adulto ou criança.</p>
+
+  {% if erros %}
+    <p class="aviso aviso-erro" role="alert">Corrija os campos marcados abaixo e envie de novo.</p>
+  {% endif %}
+
+  <form method="post" action="/cadastro" class="formulario">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+    <label for="nome">Seu nome</label>
+    <input id="nome" name="nome" type="text" maxlength="60" autocomplete="name" required autofocus
+        value="{{ valores.get('nome', '') }}"
+        {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+    {% if erros.nome %}<p class="erro-campo" id="erro-nome">{{ erros.nome }}</p>{% endif %}
+
+    <label for="idade">Sua idade</label>
+    <input id="idade" name="idade" type="number" inputmode="numeric" min="3" max="99" required
+        value="{{ valores.get('idade', '') }}"
+        {% if erros.idade %}aria-invalid="true" aria-describedby="erro-idade"{% endif %}>
+    {% if erros.idade %}<p class="erro-campo" id="erro-idade">{{ erros.idade }}</p>{% endif %}
+
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" maxlength="120" autocomplete="username" required
+        value="{{ valores.get('email', '') }}"
+        {% if erros.email %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
+    {% if erros.email %}<p class="erro-campo" id="erro-email">{{ erros.email }}</p>{% endif %}
+
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password" required
+        {% if erros.senha %}aria-invalid="true" aria-describedby="erro-senha"{% else %}aria-describedby="dica-senha"{% endif %}>
+    <p class="dica" id="dica-senha">De 8 a 128 caracteres.</p>
+    {% if erros.senha %}<p class="erro-campo" id="erro-senha">{{ erros.senha }}</p>{% endif %}
+
+    <label for="confirmar_senha">Repita a senha</label>
+    <input id="confirmar_senha" name="confirmar_senha" type="password" maxlength="128" autocomplete="new-password" required
+        {% if erros.confirmar_senha %}aria-invalid="true" aria-describedby="erro-confirmar"{% endif %}>
+    {% if erros.confirmar_senha %}<p class="erro-campo" id="erro-confirmar">{{ erros.confirmar_senha }}</p>{% endif %}
+
+    <button class="botao" type="submit">Criar conta</button>
+  </form>
+
+  <p class="nota">Já tem conta? <a href="/login">Entrar</a></p>
+</section>
+{% endblock %}

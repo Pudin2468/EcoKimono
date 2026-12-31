@@ -1,0 +1,58 @@
+{% extends "base/base.html" %}
+{% from "base/_macros.html" import status, foto, uso %}
+
+{% block titulo %}Editar repasse{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <a class="voltar" href="/repasses">Voltar para os repasses</a>
+  <h1>Editar repasse</h1>
+
+  <div class="etiqueta resumo etiqueta-{{ kimono.status.value|lower }}">
+    <span class="tamanho"><span class="sr">Tamanho </span>{{ kimono.tamanho }}</span>
+    {{ foto(kimono) }}
+    <div class="dados">
+      <h2><span class="gi" data-cor="{{ kimono.cor|lower }}"></span>Kimono {{ kimono.cor }}</h2>
+      <p>Repasse número {{ ficha.id }}</p>
+    </div>
+    <div class="acao">{{ status(kimono.status.value) }}</div>
+  </div>
+
+  <form method="post" action="/admin/repasses/{{ ficha.id }}" class="formulario">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+    <label for="doador_id">Remetente (quem doa)</label>
+    <select id="doador_id" name="doador_id" required>
+      {% for a in atletas %}
+        <option value="{{ a.id }}" {% if a.id == ficha.doador_id %}selected{% endif %}>{{ a.nome }}, {{ a.idade }} anos</option>
+      {% endfor %}
+    </select>
+
+    <label for="destinatario_id">Destinatário (quem recebe)</label>
+    <select id="destinatario_id" name="destinatario_id" required>
+      {% for a in atletas %}
+        <option value="{{ a.id }}" {% if a.id == ficha.destinatario_id %}selected{% endif %}>{{ a.nome }}, {{ a.idade }} anos</option>
+      {% endfor %}
+    </select>
+
+    <label for="situacao">Situação do kimono</label>
+    <select id="situacao" name="situacao" required aria-describedby="dica-situacao">
+      <option value="RESERVADO" {% if kimono.status.value == 'RESERVADO' %}selected{% endif %}>Reservado</option>
+      <option value="ENTREGUE" {% if kimono.status.value == 'ENTREGUE' %}selected{% endif %}>Entregue</option>
+      <option value="DISPONIVEL">Disponível (exclui este repasse)</option>
+    </select>
+    <p class="dica" id="dica-situacao">Escolher "Disponível" exclui o repasse e libera o kimono para novos pedidos.</p>
+
+    <button class="botao" type="submit">Salvar repasse</button>
+  </form>
+
+  <h2 class="subtitulo">Excluir repasse</h2>
+  <form method="post" action="/admin/repasses/{{ ficha.id }}/liberar"
+        data-titulo="Excluir este repasse?"
+        data-confirmar="O repasse será excluído e o kimono voltará a ficar disponível para novos pedidos."
+        data-sim="Excluir repasse" data-nao="Voltar">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <button class="botao botao-perigo" type="submit">Excluir e tornar o kimono disponível</button>
+  </form>
+</section>
+{% endblock %}

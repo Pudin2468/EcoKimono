@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}
+
+{% block titulo %}{{ conta.nome }}{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <a class="voltar" href="/admin/usuarios">Voltar para os usuários</a>
+  <h1>{{ conta.nome }}</h1>
+  <p class="lead">{{ conta.email }}</p>
+
+  {% if erros %}
+    <p class="aviso aviso-erro" role="alert">Corrija os campos marcados abaixo e envie de novo.</p>
+  {% endif %}
+
+  <form method="post" action="/admin/usuarios/{{ conta.id }}" class="formulario">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" type="text" maxlength="60" required value="{{ valores.get('nome', '') }}"
+        {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+    {% if erros.nome %}<p class="erro-campo" id="erro-nome">{{ erros.nome }}</p>{% endif %}
+
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" maxlength="120" required value="{{ valores.get('email', '') }}"
+        {% if erros.email %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
+    {% if erros.email %}<p class="erro-campo" id="erro-email">{{ erros.email }}</p>{% endif %}
+
+    <label for="idade">Idade</label>
+    <input id="idade" name="idade" type="number" inputmode="numeric" min="3" max="99" required value="{{ valores.get('idade', '') }}"
+        {% if erros.idade %}aria-invalid="true" aria-describedby="erro-idade"{% endif %}>
+    {% if erros.idade %}<p class="erro-campo" id="erro-idade">{{ erros.idade }}</p>{% endif %}
+
+    <label for="altura">Altura (cm, opcional)</label>
+    <input id="altura" name="altura" type="number" inputmode="numeric" min="50" max="230" value="{{ valores.get('altura', '') }}"
+        {% if erros.altura %}aria-invalid="true" aria-describedby="erro-altura"{% endif %}>
+    {% if erros.altura %}<p class="erro-campo" id="erro-altura">{{ erros.altura }}</p>{% endif %}
+
+    <label for="senha">Nova senha (opcional)</label>
+    <input id="senha" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password"
+        {% if erros.senha %}aria-invalid="true" aria-describedby="erro-senha"{% else %}aria-describedby="dica-senha"{% endif %}>
+    <p class="dica" id="dica-senha">Deixe em branco para manter a senha atual.</p>
+    {% if erros.senha %}<p class="erro-campo" id="erro-senha">{{ erros.senha }}</p>{% endif %}
+
+    <button class="botao" type="submit">Salvar dados</button>
+  </form>
+
+  <h2 class="subtitulo">Apagar conta</h2>
+  <p class="nota">A conta e o perfil dela são apagados juntos, mas só se nenhum kimono nem repasse citar essa pessoa.</p>
+  <form method="post" action="/admin/usuarios/{{ conta.id }}/excluir"
+        data-titulo="Apagar a conta de {{ conta.nome }}?" data-confirmar="A conta será apagada e a pessoa não conseguirá mais entrar. Esta ação não pode ser desfeita."
+        data-sim="Apagar conta" data-nao="Voltar">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <button class="botao botao-perigo" type="submit">Apagar conta</button>
+  </form>
+</section>
+{% endblock %}
