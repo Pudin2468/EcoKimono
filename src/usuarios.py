@@ -6,6 +6,7 @@ senha digitada e comparamos os dois embaralhados.
 
 Este arquivo não importa o models.py nem o mocks.py (evita o import circular).
 """
+import os
 from dataclasses import dataclass, field
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -19,9 +20,10 @@ class usuario:
     atletas_ids: list = field(default_factory=list)   # números dos atletas pelos quais responde
 
 
-# Senha das contas de demonstração.
-# cada pessoa criaria a própria senha.
-SENHA_DEMO = "ecokimono123"
+# Senha das contas de demonstração: vem da variável de ambiente ECOKIMONO_SENHA_DEMO,
+# nunca do código. Sem ela o app nem abre, de propósito.
+# Quem avalia o projeto recebe essa senha por fora (não pelo GitHub).
+SENHA_DEMO = os.environ["ECOKIMONO_SENHA_DEMO"]
 
 USUARIOS = [
     usuario(1, "Marcos", "marcos@exemplo.com",

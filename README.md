@@ -96,3 +96,19 @@ flask --app app run
 ## Status
 
 Projeto em uso e em evolução. Ideias para as próximas versões: fotos maiores, botão de doar em destaque e um chatbot para tirar dúvidas no site.
+
+## Variáveis de ambiente (obrigatórias)
+
+O app não abre sem elas. Nenhuma chave ou senha fica escrita no código.
+
+| Variável | Para que serve |
+|---|---|
+| `ECOKIMONO_SECRET` | Chave que assina o login (texto longo e secreto, 32+ caracteres) |
+| `ECOKIMONO_SENHA_DEMO` | Senha das contas de demonstração |
+
+No PowerShell, antes de rodar:
+
+```
+$env:ECOKIMONO_SECRET = "troque-por-um-texto-longo-e-aleatorio"
+$env:ECOKIMONO_SENHA_DEMO = "escolha-uma-senha"
+```
