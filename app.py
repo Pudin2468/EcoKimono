@@ -11,9 +11,10 @@ from src.formulario import validar_kimono, formatar_telefone, TAMANHOS, CORES
 from src.fotos import abrir_foto, gravar_foto
 
 app = Flask(__name__)
-# A chave assina o "crachá" (cookie) do login. Em produção, defina a variável
-# ECOKIMONO_SECRET com um texto longo e secreto; o texto abaixo é só para testes.
-app.secret_key = os.environ.get("ECOKIMONO_SECRET", "ecokimono-chave-teste-trocar")
+# A chave assina o "crachá" (cookie) do login. Ela NUNCA fica escrita no código:
+# defina a variável ECOKIMONO_SECRET com um texto longo e secreto (32+ caracteres).
+# Sem ela o app nem abre, de propósito.
+app.secret_key = os.environ["ECOKIMONO_SECRET"]
 app.config["SESSION_COOKIE_HTTPONLY"] = True      # JavaScript não consegue ler o crachá
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"     # outro site não manda o crachá junto
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024        # recusa envios maiores que 5 MB
