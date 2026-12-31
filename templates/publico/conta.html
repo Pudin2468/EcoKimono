@@ -1,0 +1,64 @@
+{% extends "base/base.html" %}
+
+{% block titulo %}Minhas informações{% endblock %}
+
+{% block conteudo %}
+<section class="pagina estreita">
+  <h1>Minhas informações</h1>
+
+  {% if usuario.eh_admin %}
+    <p class="lead">Você entrou como administrador.</p>
+    <p class="nota">O e-mail e a senha do administrador são definidos nas variáveis do servidor (<code>ECOKIMONO_ADMIN_EMAIL</code> e <code>ECOKIMONO_ADMIN_SENHA</code>), por isso não mudam por aqui.</p>
+  {% else %}
+    <p class="lead">Sua conta é uma pessoa só: seus dados valem para doar e pedir kimonos.</p>
+
+    {% if erros %}
+      <p class="aviso aviso-erro" role="alert">Corrija os campos marcados abaixo e envie de novo.</p>
+    {% endif %}
+
+        <form method="post" action="/conta" class="formulario">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" type="text" maxlength="60" required autocomplete="name" value="{{ valores.get('nome', '') }}"
+          {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+      {% if erros.nome %}<p class="erro-campo" id="erro-nome">{{ erros.nome }}</p>{% endif %}
+
+      <label for="idade">Idade</label>
+      <input id="idade" name="idade" type="number" inputmode="numeric" min="3" max="99" required value="{{ valores.get('idade', '') }}"
+          {% if erros.idade %}aria-invalid="true" aria-describedby="erro-idade"{% endif %}>
+      {% if erros.idade %}<p class="erro-campo" id="erro-idade">{{ erros.idade }}</p>{% endif %}
+
+      <label for="altura">Altura (cm, opcional)</label>
+      <input id="altura" name="altura" type="number" inputmode="numeric" min="50" max="230" value="{{ valores.get('altura', '') }}"
+          {% if erros.altura %}aria-invalid="true" aria-describedby="erro-altura"{% else %}aria-describedby="dica-altura"{% endif %}>
+      <p class="dica" id="dica-altura">Privada: só você e a administração veem. Não aparece em nenhuma página pública.</p>
+      {% if erros.altura %}<p class="erro-campo" id="erro-altura">{{ erros.altura }}</p>{% endif %}
+
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" maxlength="120" required autocomplete="email" value="{{ valores.get('email', '') }}"
+          {% if erros.email %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
+      {% if erros.email %}<p class="erro-campo" id="erro-email">{{ erros.email }}</p>{% endif %}
+
+      <label for="senha">Nova senha (opcional)</label>
+      <input id="senha" name="senha" type="password" minlength="8" maxlength="128" autocomplete="new-password"
+          {% if erros.senha %}aria-invalid="true" aria-describedby="erro-senha"{% else %}aria-describedby="dica-senha"{% endif %}>
+      <p class="dica" id="dica-senha">Deixe em branco para manter a atual. De 8 a 128 caracteres.</p>
+      {% if erros.senha %}<p class="erro-campo" id="erro-senha">{{ erros.senha }}</p>{% endif %}
+
+      <label for="confirmar_senha">Repita a nova senha</label>
+      <input id="confirmar_senha" name="confirmar_senha" type="password" maxlength="128" autocomplete="new-password"
+          {% if erros.confirmar_senha %}aria-invalid="true" aria-describedby="erro-confirmar"{% endif %}>
+      {% if erros.confirmar_senha %}<p class="erro-campo" id="erro-confirmar">{{ erros.confirmar_senha }}</p>{% endif %}
+
+      <label for="senha_atual">Senha atual</label>
+      <input id="senha_atual" name="senha_atual" type="password" maxlength="128" autocomplete="current-password"
+          {% if erros.senha_atual %}aria-invalid="true" aria-describedby="erro-senha-atual"{% else %}aria-describedby="dica-senha-atual"{% endif %}>
+      <p class="dica" id="dica-senha-atual">Só é preciso para trocar o e-mail ou a senha.</p>
+      {% if erros.senha_atual %}<p class="erro-campo" id="erro-senha-atual">{{ erros.senha_atual }}</p>{% endif %}
+
+      <button class="botao" type="submit">Salvar meus dados</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

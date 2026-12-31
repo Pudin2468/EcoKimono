@@ -1,0 +1,22 @@
+# ambiente virtual e caches do Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# banco de dados e fotos enviadas pelas pessoas (dados reais, não vão pro GitHub)
+*.db
+*.sqlite3
+static/uploads/*
+!static/uploads/.gitkeep
+
+# backups, rascunhos e arquivos soltos do editor
+backups/
+rascunhos/
+tempCodeRunnerFile.py
+.vscode/
+
+# chaves e senhas
+.env
+*.env

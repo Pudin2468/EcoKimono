@@ -1,0 +1,37 @@
+{% extends "base/base.html" %}
+
+{% block titulo %}Doações para aprovar{% endblock %}
+
+{% block conteudo %}
+<section class="pagina">
+  <h1>Doações para aprovar</h1>
+  <p class="lead">Toda doação nova fica fora da lista até você decidir. Aprove só se a foto for de um kimono. Se for outra coisa, rejeite: o kimono e a foto são apagados.</p>
+
+  <ul class="lista-admin">
+    {% for f in doacoes %}
+      <li class="item-admin item-foto">
+        <div>
+          <img class="foto-grande" src="{{ url_for('static', filename=f.foto) }}" loading="lazy"
+              alt="Foto enviada para o kimono {{ f.cor }} tamanho {{ f.tamanho }}">
+          <h2>Kimono {{ f.cor }}, tamanho {{ f.tamanho }}</h2>
+          <p>Tempo de uso: {{ f.tempo_de_uso }}. Número {{ f.id }}{% if f.doador_nome %}, doado por {{ f.doador_nome }}{% endif %}</p>
+        </div>
+        <div class="acoes-admin">
+          <form method="post" action="/admin/doacoes/{{ f.id }}/aprovar">
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <button class="botao" type="submit" aria-label="Aprovar a doação do kimono {{ f.cor }} {{ f.tamanho }}">Aprovar</button>
+          </form>
+          <form method="post" action="/admin/doacoes/{{ f.id }}/rejeitar"
+                data-titulo="Rejeitar esta doação?" data-confirmar="O kimono e a foto serão apagados. Esta ação não pode ser desfeita."
+                data-sim="Rejeitar doação" data-nao="Voltar">
+            <input type="hidden" name="csrf" value="{{ csrf_token }}">
+            <button class="botao botao-perigo" type="submit" aria-label="Rejeitar a doação do kimono {{ f.cor }} {{ f.tamanho }}">Rejeitar</button>
+          </form>
+        </div>
+      </li>
+    {% else %}
+      <li class="vazio">Nenhuma doação esperando aprovação.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

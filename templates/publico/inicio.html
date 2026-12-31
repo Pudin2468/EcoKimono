@@ -1,0 +1,159 @@
+{% extends "base/base.html" %}
+{% from "base/_macros.html" import status %}
+
+{# Esta página espera da rota:
+    destaques    = até 4 kimonos disponíveis com foto (os mais novos)
+    total_livres = quantos kimonos estão disponíveis agora
+    tabela       = tamanhos (src/regras/tamanhos.py)
+    disponiveis  = {tamanho: quantos disponíveis} #}
+
+{% block titulo %}Início{% endblock %}
+{% block classe_pagina %}pagina-inicio{% endblock %}
+
+{% block conteudo %}
+
+<!-- Capa: tela inteira em azul-marinho (só a cor, com o granulado de filme), título gigante em Bebas Neue -->
+<section class="capa" id="capa">
+
+  <div class="capa-interno">
+    <h1 class="capa-titulo">
+      <span>Cresceu?</span>
+      <span>O kimono</span>
+      <span>passa adiante.</span>
+    </h1>
+    <div class="capa-rodape">
+      <p class="capa-texto">Famílias do Jiu-Jitsu juvenil repassam kimonos e faixas que ficaram pequenos, direto no tatame. Do M0 ao A4, de graça.</p>
+      <p class="capa-acoes">
+        <a class="botao botao-claro" href="/kimonos">Ver kimonos disponíveis</a>
+        <a class="link-seta link-claro" href="/guia-de-tamanhos">Descobrir meu tamanho</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="capa-transicao" aria-hidden="true"></div>
+
+<!-- Índice das seções (fixo à direita, só em telas grandes). O app.js sublinha a seção que está na tela. -->
+<nav class="indice" aria-label="Seções da página">
+  <a href="#sobre">Sobre</a>
+  <a href="#como-funciona">Como funciona</a>
+  <a href="#no-tatame">No tatame</a>
+  <a href="#tamanhos">Tamanhos</a>
+  <a href="#doar">Doar</a>
+</nav>
+
+<!-- Sobre -->
+<section class="secao" id="sobre">
+  <div class="sobre">
+    {% if destaques|length > 1 %}
+      <figure class="sobre-foto foto-cinza">
+        <img src="{{ url_for('static', filename=destaques[1].foto) }}" alt="Kimono {{ destaques[1].cor }} tamanho {{ destaques[1].tamanho }} disponível para repasse" width="600" height="750" loading="lazy">
+      </figure>
+    {% else %}
+      <div class="sobre-regua" aria-hidden="true">
+        <span style="--n:0">M1</span><span style="--n:1">M2</span><span style="--n:2">A1</span><span style="--n:3">A2</span>
+      </div>
+    {% endif %}
+    <div class="sobre-texto revelar">
+      <p class="rotulo">Sobre o projeto</p>
+      <p class="texto-grande">Crianças crescem rápido. O algodão trançado do kimono dura muito mais que uma temporada.</p>
+      <p>O EcoKimono liga quem tem um kimono parado no armário a quem está precisando do próximo tamanho. Tudo acontece entre as famílias da academia: a doação é conferida, o pedido fica reservado e a entrega é confirmada no treino.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Frase de destaque, no tamanho do título -->
+<section class="secao secao-frase">
+  <p class="frase revelar">
+    <span>Repassar gasta</span>
+    <span><u>menos recursos,</u></span>
+    <span>pesa menos no bolso</span>
+    <span>e mantém mais crianças</span>
+    <span><u>no tatame.</u></span>
+  </p>
+</section>
+
+<!-- Como funciona: linhas separadas por traço fino (título | número | texto e selo) -->
+<section class="secao" id="como-funciona">
+  <div class="cabeca-secao revelar">
+    <p class="rotulo">Passo a passo</p>
+    <h2>Como funciona</h2>
+  </div>
+  <ol class="linhas">
+    <li class="linha revelar">
+      <div><h3>Escolher</h3><p class="linha-sub">Na lista de kimonos</p></div>
+      <p class="linha-num">01</p>
+      <div><p>Veja os kimonos disponíveis, confira a foto e o tempo de uso, e peça o tamanho que serve.</p>{{ status('DISPONIVEL') }}</div>
+    </li>
+    <li class="linha revelar">
+      <div><h3>Combinar</h3><p class="linha-sub">Entre as famílias</p></div>
+      <p class="linha-num">02</p>
+      <div><p>O kimono fica reservado para você até a entrega. Quem doou e quem pediu veem o telefone um do outro.</p>{{ status('RESERVADO') }}</div>
+    </li>
+    <li class="linha revelar">
+      <div><h3>Entregar</h3><p class="linha-sub">No treino</p></div>
+      <p class="linha-num">03</p>
+      <div><p>No tatame, quem recebeu confirma a entrega e o kimono segue para a nova família.</p>{{ status('ENTREGUE') }}</div>
+    </li>
+  </ol>
+</section>
+
+<!-- No tatame agora: os kimonos mais novos (foto em preto e branco que ganha cor no hover) -->
+<section class="secao" id="no-tatame">
+  <div class="cabeca-secao cabeca-com-acao revelar">
+    <div>
+      <p class="rotulo">Disponíveis agora</p>
+      <h2>No tatame</h2>
+    </div>
+    <a class="link-seta" href="/kimonos">{% if total_livres == 1 %}Ver o kimono disponível{% elif total_livres %}Ver os {{ total_livres }} kimonos{% else %}Ver a lista{% endif %}</a>
+  </div>
+  {% if destaques %}
+    <ul class="vitrine">
+      {% for k in destaques %}
+        <li class="revelar">
+          <a class="vitrine-item foto-cinza" href="/kimonos?tamanho={{ k.tamanho }}">
+            <img src="{{ url_for('static', filename=k.foto) }}" alt="Kimono {{ k.cor }} tamanho {{ k.tamanho }}" width="400" height="500" loading="lazy">
+            <span class="vitrine-legenda"><b>{{ k.tamanho }}</b> Kimono {{ k.cor }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Nenhum kimono disponível agora. Quando alguém doar, ele aparece aqui.</p>
+  {% endif %}
+</section>
+
+<!-- Tamanhos: duas colunas de linhas, como uma lista de especialidades -->
+<section class="secao" id="tamanhos">
+  <div class="cabeca-secao cabeca-com-acao revelar">
+    <div>
+      <p class="rotulo">Do M0 ao A4</p>
+      <h2>Tamanhos</h2>
+    </div>
+    <a class="link-seta" href="/guia-de-tamanhos">Calcular pela altura e peso</a>
+  </div>
+  <ul class="lista-tamanhos revelar">
+    {% for t in tabela %}
+      {% set n = disponiveis.get(t.tamanho, 0) %}
+      <li{% if n %} class="tem"{% endif %}>
+        <a href="/kimonos?tamanho={{ t.tamanho }}">
+          <span class="lt-tamanho">{{ t.tamanho }}</span>
+          <span class="lt-medida">{{ t.alt_min }} a {{ t.alt_max }} cm</span>
+          {% if n %}<span class="qtd qtd-sim">{{ n }} disponíve{% if n == 1 %}l{% else %}is{% endif %}</span>{% else %}<span class="qtd">Nenhum agora</span>{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<!-- Fechamento: convite para doar -->
+<section class="secao secao-doar" id="doar">
+  <p class="rotulo revelar">Tem um kimono parado?</p>
+  <h2 class="doar-titulo revelar">Ele serve em alguém<br>que está começando.</h2>
+  <p class="capa-acoes revelar">
+    <a class="botao botao-grande" href="/kimonos/novo">Doar um kimono</a>
+    <a class="link-seta" href="/repasses">Acompanhar os repasses</a>
+  </p>
+</section>
+
+{% endblock %}
